@@ -404,6 +404,39 @@
                 </form>
             </div>
 
+            <!-- Impor / Ekspor Soal (Word .docx / PDF .pdf) -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-stone-200/80">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-stone-900">Impor &amp; Ekspor Soal (Word / PDF)</h3>
+                        <p class="text-xs text-stone-500 mt-0.5">Unggah file <strong>.docx</strong> atau <strong>.pdf</strong> untuk memasukkan soal otomatis ke Bank Soal.</p>
+                    </div>
+                    <button type="button" onclick="exportQuestionsToTxt()" class="px-4 py-2 rounded-xl border border-stone-300 bg-white text-stone-700 font-bold text-xs hover:bg-stone-50 transition-all">
+                        ⬇ Ekspor Soal (.txt)
+                    </button>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-stone-50 border border-dashed border-stone-300 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <input id="import-file-input" type="file" accept=".docx,.pdf,.txt"
+                            class="block w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-stone-900 file:text-white hover:file:bg-stone-800 cursor-pointer">
+                        <button type="button" onclick="handleImportFile()" class="brand-btn-primary px-5 py-2.5 rounded-xl font-bold text-xs shrink-0">
+                            Proses &amp; Muat Soal
+                        </button>
+                    </div>
+                    <p id="import-status" class="hidden text-xs font-semibold"></p>
+                    <details class="text-xs text-stone-500">
+                        <summary class="cursor-pointer font-bold text-stone-700">Lihat contoh format soal di Word / PDF</summary>
+                        <pre class="mt-2 p-3 rounded-xl bg-white border border-stone-200 font-mono-code text-[11px] leading-relaxed overflow-x-auto">1. Apa warna primer dalam seni rupa?
+A. Merah, kuning, biru
+B. Hijau, ungu, oranye
+C. Hitam, putih, abu-abu
+D. Cokelat, merah muda, emas
+Kunci: A</pre>
+                    </details>
+                </div>
+            </div>
+
             <!-- Daftar Bank Soal -->
             <div class="glass-card rounded-3xl p-6 sm:p-8 border border-stone-200/80">
                 <div class="flex items-center justify-between gap-2 mb-4">
@@ -661,6 +694,115 @@
                 `;
                 list.appendChild(div);
             });
+        }
+
+        // =========================================================================
+        // IMPOR & EKSPOR SOAL (DOCX / PDF / TXT)
+        // =========================================================================
+        async function handleImportFile() {
+            const input = document.getElementById("import-file-input");
+            const status = document.getElementById("import-status");
+            if (!input.files || !input.files[0]) {
+                status.className = "text-xs font-semibold text-red-600";
+                status.textContent = "Pilih file .docx, .pdf, atau .txt terlebih dahulu.";
+                return;
+            }
+
+            const file = input.files[0];
+            const ext = file.name.split(".").pop().toLowerCase();
+            status.className = "text-xs font-semibold text-stone-600";
+            status.textContent = "Sedang mengekstrak teks dari " + file.name + "...";
+
+            try {
+                let rawText = "";
+                if (ext === "docx") {
+                    if (!window.mammoth) throw new Error("Library Mammoth.js belum termuat.");
+                    const arrayBuffer = await file.arrayBuffer();
+                    const result = await window.mammoth.extractRawText({ arrayBuffer });
+                    rawText = result.value;
+                } else if (ext === "pdf") {
+                    if (!window.pdfjsLib) throw new Error("Library PDF.js belum termuat.");
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const content = await page.getTextContent();
+                        rawText += content.items.map(it => it.str).join(" ") + "\n";
+                    }
+                } else if (ext === "txt") {
+                    rawText = await file.text();
+                } else {
+                    throw new Error("Format file tidak didukung. Gunakan .docx, .pdf, atau .txt.");
+                }
+
+                const parsed = parseQuestionsFromText(rawText);
+                if (parsed.length === 0) {
+                    throw new Error("Tidak ditemukan soal yang sesuai format (Nomor, A-D, dan Kunci: A/B/C/D).");
+                }
+
+                QUESTIONS.length = 0;
+                parsed.forEach(q => QUESTIONS.push(q));
+                renderTeacherQuestions();
+
+                status.className = "text-xs font-semibold text-emerald-700";
+                status.textContent = `✓ Berhasil memuat ${parsed.length} soal dari ${file.name}!`;
+            } catch (err) {
+                status.className = "text-xs font-semibold text-red-600";
+                status.textContent = "Gagal impor: " + err.message;
+            }
+        }
+
+        function parseQuestionsFromText(text) {
+            const normalized = text.replace(/\r/g, "");
+            const blocks = normalized.split(/(?=\n?\s*\d+[\.\)]\s+)/).map(b => b.trim()).filter(Boolean);
+            const results = [];
+            const keyMap = { A: 0, B: 1, C: 2, D: 3 };
+
+            blocks.forEach(block => {
+                const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+                if (lines.length < 2) return;
+
+                let qText = lines[0].replace(/^\d+[\.\)]\s*/, "").trim();
+                const options = ["", "", "", ""];
+                let answer = 0;
+                let hasOption = false;
+
+                for (let i = 1; i < lines.length; i++) {
+                    const line = lines[i];
+                    const optMatch = line.match(/^([A-D])[\.\)]\s*(.+)/i);
+                    const keyMatch = line.match(/(?:kunci|jawaban)\s*[:\-]?\s*([A-D])/i);
+                    if (optMatch) {
+                        const idx = keyMap[optMatch[1].toUpperCase()];
+                        options[idx] = optMatch[2].trim();
+                        hasOption = true;
+                    } else if (keyMatch) {
+                        answer = keyMap[keyMatch[1].toUpperCase()];
+                    } else if (!hasOption) {
+                        qText += " " + line;
+                    }
+                }
+
+                if (hasOption && options.some(o => o)) {
+                    results.push({ q: qText, options: options.map((o, i) => o || `Opsi ${["A","B","C","D"][i]}`), answer });
+                }
+            });
+            return results;
+        }
+
+        function exportQuestionsToTxt() {
+            const letters = ["A", "B", "C", "D"];
+            const content = QUESTIONS.map((item, idx) => {
+                const opts = item.options.map((o, i) => `${letters[i]}. ${o}`).join("\n");
+                return `${idx + 1}. ${item.q}\n${opts}\nKunci: ${letters[item.answer]}`;
+            }).join("\n\n");
+
+            const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "bank-soal-ujian.txt";
+            a.click();
+            URL.revokeObjectURL(url);
         }
 
         // =========================================================================
