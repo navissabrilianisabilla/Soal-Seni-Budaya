@@ -181,8 +181,8 @@
             <div class="max-w-6xl mx-auto px-4 sm:px-6 h-18 py-2.5 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3.5 min-w-0">
                     <div id="nav-logo-wrapper" class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden border border-stone-200/90 bg-white shadow-sm p-1">
-                        <img id="nav-logo-img" alt="Logo Institusi" class="w-full h-full object-contain rounded-xl" onerror="handleLogoFallback()">
-                        <div id="nav-logo-fallback" class="hidden w-full h-full rounded-xl flex items-center justify-center font-extrabold text-sm tracking-tight" style="background-color: var(--brand-primary); color: var(--brand-on-primary);">
+                        <img id="nav-logo-img" alt="Logo Institusi" class="w-full h-full object-contain rounded-xl hidden" onerror="handleLogoFallback()">
+                        <div id="nav-logo-fallback" class="w-full h-full rounded-xl flex items-center justify-center font-extrabold text-sm tracking-tight" style="background-color: var(--brand-primary); color: var(--brand-on-primary);">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
@@ -196,8 +196,528 @@
                 </div>
 
                 <div class="flex items-center gap-2.5 shrink-0">
-                    <span id="student-portal-badge" class="hidden sm:inline-flex items-center gap-2 text-xs font-bold px-3.5 py-1.5 rounded-full bg-emerald-50/90 text-emerald-800 border border-emerald-200/90 shadow-2xs">
+                    <span id="student-portal-badge" class="hidden sm:inline-flex items-center gap-2 text-xs font-bold px-3.5 py-1.5 rounded-full bg-emerald-50/90 text-emerald-800 border border-emerald-200/90">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         Pengawasan Siaga
                     </span>
-                    <button id="btn-open-teacher" type="button" onclick="openTeacherPinModal()" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl border border-stone-
+                    <button id="btn-open-teacher" type="button" onclick="openTeacherPinModal()" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 hover:border-stone-400 transition-all shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span>Ruang Guru</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Lobby -->
+        <main class="flex-1 flex items-center justify-center px-4 py-10 sm:py-14">
+            <div class="w-full max-w-md glass-card rounded-3xl p-7 sm:p-9 border border-white/80">
+                <div class="mb-7">
+                    <span class="brand-badge inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+                        Evaluasi Berbasis Web
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight leading-tight">
+                        Masuk ke Ruang <span class="font-editorial italic font-normal text-3xl sm:text-4xl text-amber-700">Ujian</span>
+                    </h1>
+                    <p class="text-sm text-stone-500 mt-2 leading-relaxed">
+                        Masukkan nama lengkap dan kode token ujian yang diberikan oleh pengawas untuk memulai.
+                    </p>
+                </div>
+
+                <div id="lobby-error" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+
+                <form id="student-login-form" onsubmit="handleStudentLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="student-name" class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-1.5">Nama Lengkap Siswa</label>
+                        <input id="student-name" type="text" required autocomplete="off" placeholder="Contoh: Budi Santoso"
+                            class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-sm font-medium text-stone-900 outline-none input-elevated">
+                    </div>
+
+                    <div>
+                        <label for="student-token" class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-1.5">Token Ujian</label>
+                        <input id="student-token" type="text" required autocomplete="off" placeholder="Masukkan token (Default: UJIAN2026)"
+                            class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-sm font-mono-code font-semibold text-stone-900 uppercase tracking-wider outline-none input-elevated">
+                    </div>
+
+                    <button type="submit" class="w-full brand-btn-primary py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 mt-2">
+                        <span>Mulai Ujian Sekarang</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </main>
+
+        <footer class="py-4 text-center text-xs text-stone-400 font-medium">
+            Portal Ujian Digital &copy; 2026 &mdash; Sistem Evaluasi Terpadu
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: RUANG UJIAN SISWA                                             -->
+    <!-- ===================================================================== -->
+    <div id="view-exam" class="hidden min-h-screen flex-col exam-locked-surface">
+        <!-- Sticky Exam Header -->
+        <header class="w-full bg-white/95 backdrop-blur-xl border-b border-stone-200 sticky top-0 z-30">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h2 id="exam-title-display" class="text-sm sm:text-base font-extrabold text-stone-900 truncate">Ujian Akhir Semester</h2>
+                    <p id="exam-student-display" class="text-xs text-stone-500 font-medium truncate">Peserta: -</p>
+                </div>
+
+                <div id="exam-timer-box" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-stone-900 text-white font-mono-code font-bold text-sm sm:text-base shrink-0">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span id="exam-timer-text">45:00</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Exam Body -->
+        <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
+            <!-- Progress -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-bold text-stone-600">
+                    <span id="exam-progress-label">Soal 1 dari 10</span>
+                    <span id="exam-answered-label">Terjawab: 0 / 10</span>
+                </div>
+                <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
+                    <div id="exam-progress-bar" class="h-full transition-all duration-300 rounded-full" style="width: 10%; background-color: var(--brand-primary);"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-stone-200/80">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg brand-badge text-xs font-extrabold uppercase tracking-wider mb-4" id="exam-q-badge">
+                    Soal 1
+                </div>
+                <p id="exam-q-text" class="text-base sm:text-lg font-semibold text-stone-900 leading-relaxed mb-6">
+                    Memuat pertanyaan...
+                </p>
+
+                <div id="exam-options-container" class="flex flex-col gap-3"></div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="grid grid-cols-2 gap-3 pt-1">
+                <button id="btn-exam-prev" type="button" onclick="prevQuestion()" class="px-4 py-3.5 rounded-xl border border-stone-300 bg-white text-stone-700 font-bold text-sm hover:bg-stone-50 disabled:opacity-45 disabled:cursor-not-allowed transition-all">
+                    ← Sebelumnya
+                </button>
+                <button id="btn-exam-next" type="button" onclick="nextQuestion()" class="px-4 py-3.5 rounded-xl brand-btn-primary font-bold text-sm">
+                    Berikutnya →
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: HASIL UJIAN                                                    -->
+    <!-- ===================================================================== -->
+    <div id="view-result" class="hidden min-h-screen items-center justify-center px-4 py-10">
+        <div class="w-full max-w-md glass-card rounded-3xl p-7 sm:p-9 border border-white/80 text-center">
+            <span class="brand-badge inline-flex items-center text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+                Ujian Selesai
+            </span>
+            <h2 id="res-heading" class="text-2xl font-extrabold text-stone-900 mb-1">Terima Kasih!</h2>
+            <p id="res-subheading" class="text-sm text-stone-500 mb-6">Jawaban Anda telah tersimpan dan dikunci oleh sistem.</p>
+
+            <div class="w-32 h-32 mx-auto rounded-full flex flex-col items-center justify-center text-white shadow-lg mb-6" style="background: linear-gradient(135deg, var(--brand-primary), var(--brand-primary-dark));">
+                <span id="res-score" class="text-4xl font-extrabold leading-none">0</span>
+                <span class="text-[11px] uppercase tracking-widest opacity-85 mt-1">Nilai</span>
+            </div>
+
+            <div id="res-status-pill" class="mb-5 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                Status: Selesai Normal
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-left mb-6">
+                <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+                    <span class="block text-[11px] text-stone-500 font-medium">Peserta</span>
+                    <strong id="res-name" class="text-sm text-stone-900 truncate block">-</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+                    <span class="block text-[11px] text-stone-500 font-medium">Benar</span>
+                    <strong id="res-correct" class="text-sm text-stone-900 block">0 / 0</strong>
+                </div>
+            </div>
+
+            <button type="button" onclick="backToLobby()" class="w-full py-3 rounded-xl border border-stone-300 bg-white text-stone-700 font-bold text-sm hover:bg-stone-50 transition-all">
+                Kembali ke Lobby
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL PIN RUANG GURU                                                  -->
+    <!-- ===================================================================== -->
+    <div id="modal-teacher-pin" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-stone-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-stone-900">Akses Ruang Guru</h3>
+                <button type="button" onclick="closeTeacherPinModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:bg-stone-100 hover:text-stone-700">✕</button>
+            </div>
+            <p class="text-xs text-stone-500 mb-4">Masukkan PIN pengawas untuk mengelola soal atau melihat pengaturan ujian. (PIN Default: <strong class="font-mono-code">1234</strong>)</p>
+
+            <div id="teacher-pin-error" class="hidden mb-3 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+
+            <form onsubmit="handleTeacherPinSubmit(event)" class="space-y-3">
+                <input id="teacher-pin-input" type="password" inputmode="numeric" placeholder="••••" required
+                    class="w-full px-4 py-3 rounded-xl border border-stone-300 text-center font-mono-code text-lg tracking-[0.4em] outline-none input-elevated">
+                <button type="submit" class="w-full brand-btn-primary py-3 rounded-xl font-bold text-sm">Masuk Panel Guru</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL KONFIRMASI KUMPULKAN UJIAN                                      -->
+    <!-- ===================================================================== -->
+    <div id="modal-confirm-submit" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-stone-200 text-center">
+            <h3 class="text-lg font-extrabold text-stone-900 mb-2">Kumpulkan Ujian?</h3>
+            <p id="confirm-submit-text" class="text-sm text-stone-500 mb-5 leading-relaxed">
+                Pastikan Anda sudah memeriksa semua jawaban sebelum mengumpulkan.
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="closeConfirmSubmit()" class="py-2.5 rounded-xl border border-stone-300 bg-white text-stone-700 font-bold text-sm hover:bg-stone-50">
+                    Batal
+                </button>
+                <button type="button" onclick="finishExam(false, 'Selesai Normal')" class="py-2.5 rounded-xl brand-btn-submit font-bold text-sm">
+                    Ya, Kumpulkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // KONFIGURASI DEFAULT
+        // =========================================================================
+        const CONFIG = {
+            token: "UJIAN2026",
+            teacherPin: "1234",
+            durationMinutes: 45,
+            title: "Ujian Akhir Semester"
+        };
+
+        const QUESTIONS = [
+            {
+                q: "Karya seni rupa yang hanya memiliki dimensi panjang dan lebar disebut seni rupa...",
+                options: ["Dua dimensi", "Tiga dimensi", "Terapan", "Kontemporer"],
+                answer: 0
+            },
+            {
+                q: "Warna primer dalam teori seni rupa terdiri dari...",
+                options: ["Merah, kuning, biru", "Merah, hijau, kuning", "Oranye, hijau, ungu", "Hitam, putih, abu-abu"],
+                answer: 0
+            },
+            {
+                q: "Alat musik tradisional khas Jawa Barat yang terbuat dari bambu dan digoyangkan adalah...",
+                options: ["Sasando", "Angklung", "Kolintang", "Gamelan"],
+                answer: 1
+            },
+            {
+                q: "Cepat atau lambatnya suatu lagu dinyanyikan disebut...",
+                options: ["Birama", "Melodi", "Tempo", "Harmoni"],
+                answer: 2
+            },
+            {
+                q: "Unsur utama yang paling mendasar dalam seni tari adalah...",
+                options: ["Kostum", "Musik", "Gerak", "Panggung"],
+                answer: 2
+            },
+            {
+                q: "Tari Saman yang terkenal dengan gerakan kompak berasal dari provinsi...",
+                options: ["Sumatera Utara", "Aceh", "Riau", "Bali"],
+                answer: 1
+            },
+            {
+                q: "Percakapan yang dilakukan seorang aktor sendirian di atas panggung disebut...",
+                options: ["Dialog", "Prolog", "Monolog", "Epilog"],
+                answer: 2
+            },
+            {
+                q: "Teknik melukis dengan cat air tipis sehingga tembus pandang disebut teknik...",
+                options: ["Plakat", "Aquarel", "Pointilis", "Dussel"],
+                answer: 1
+            },
+            {
+                q: "Tokoh drama yang memiliki watak baik dan menjadi pendukung utama cerita disebut...",
+                options: ["Antagonis", "Protagonis", "Tritagonis", "Figuran"],
+                answer: 1
+            },
+            {
+                q: "Kegiatan menampilkan karya seni di tempat umum agar dapat diapresiasi masyarakat disebut...",
+                options: ["Produksi", "Pameran", "Kurasi", "Evaluasi"],
+                answer: 1
+            }
+        ];
+
+        // =========================================================================
+        // STATE
+        // =========================================================================
+        let studentName = "";
+        let activeQuestions = [];
+        let userAnswers = [];
+        let currentIndex = 0;
+        let timeLeft = CONFIG.durationMinutes * 60;
+        let timerId = null;
+        let examRunning = false;
+
+        // =========================================================================
+        // HELPERS
+        // =========================================================================
+        function showView(id) {
+            ["view-lobby", "view-exam", "view-result"].forEach(v => {
+                const el = document.getElementById(v);
+                if (!el) return;
+                if (v === id) {
+                    el.classList.remove("hidden");
+                    el.classList.add("flex");
+                } else {
+                    el.classList.add("hidden");
+                    el.classList.remove("flex");
+                }
+            });
+        }
+
+        function formatClock(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // =========================================================================
+        // LOBBY & LOGIN
+        // =========================================================================
+        function handleStudentLogin(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById("student-name").value.trim();
+            const tokenInput = document.getElementById("student-token").value.trim().toUpperCase();
+            const errBox = document.getElementById("lobby-error");
+
+            if (!nameInput) {
+                errBox.textContent = "Nama lengkap siswa wajib diisi.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+            if (tokenInput !== CONFIG.token) {
+                errBox.textContent = "Token ujian tidak valid. (Default: " + CONFIG.token + ")";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            errBox.classList.add("hidden");
+            studentName = nameInput;
+            startExam();
+        }
+
+        // =========================================================================
+        // RUANG GURU MODAL
+        // =========================================================================
+        function openTeacherPinModal() {
+            const modal = document.getElementById("modal-teacher-pin");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.getElementById("teacher-pin-error").classList.add("hidden");
+            document.getElementById("teacher-pin-input").value = "";
+            setTimeout(() => document.getElementById("teacher-pin-input").focus(), 100);
+        }
+
+        function closeTeacherPinModal() {
+            const modal = document.getElementById("modal-teacher-pin");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function handleTeacherPinSubmit(e) {
+            e.preventDefault();
+            const pin = document.getElementById("teacher-pin-input").value.trim();
+            const err = document.getElementById("teacher-pin-error");
+            if (pin !== CONFIG.teacherPin) {
+                err.textContent = "PIN pengawas salah.";
+                err.classList.remove("hidden");
+                return;
+            }
+            err.classList.add("hidden");
+            closeTeacherPinModal();
+            // Tempat untuk menampilkan panel guru penuh jika diperlukan
+            const badge = document.getElementById("student-portal-badge");
+            if (badge) {
+                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Guru Aktif (Token: ' + CONFIG.token + ')';
+            }
+        }
+
+        // =========================================================================
+        // UJIAN
+        // =========================================================================
+        function startExam() {
+            activeQuestions = shuffle(QUESTIONS);
+            userAnswers = new Array(activeQuestions.length).fill(null);
+            currentIndex = 0;
+            timeLeft = CONFIG.durationMinutes * 60;
+            examRunning = true;
+
+            document.getElementById("exam-title-display").textContent = CONFIG.title;
+            document.getElementById("exam-student-display").textContent = "Peserta: " + studentName;
+            document.getElementById("exam-timer-text").textContent = formatClock(timeLeft);
+            document.getElementById("exam-timer-box").classList.remove("bg-red-600", "warning-pulse");
+
+            showView("view-exam");
+            renderQuestion();
+
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                if (!examRunning) return;
+                timeLeft--;
+                document.getElementById("exam-timer-text").textContent = formatClock(timeLeft);
+
+                if (timeLeft <= 300) {
+                    document.getElementById("exam-timer-box").classList.add("bg-red-600", "warning-pulse");
+                }
+                if (timeLeft <= 0) {
+                    clearInterval(timerId);
+                    finishExam(false, "Waktu Habis");
+                }
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            const total = activeQuestions.length;
+            const item = activeQuestions[currentIndex];
+            const letters = ["A", "B", "C", "D"];
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+
+            document.getElementById("exam-progress-label").textContent = `Soal ${currentIndex + 1} dari ${total}`;
+            document.getElementById("exam-answered-label").textContent = `Terjawab: ${answeredCount} / ${total}`;
+            document.getElementById("exam-progress-bar").style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById("exam-q-badge").textContent = `Soal ${currentIndex + 1}`;
+            document.getElementById("exam-q-text").textContent = item.q;
+
+            const container = document.getElementById("exam-options-container");
+            container.innerHTML = "";
+
+            item.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-card w-full flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl border border-stone-200 bg-white text-left" + (userAnswers[currentIndex] === idx ? " selected" : "");
+                btn.onclick = () => {
+                    userAnswers[currentIndex] = idx;
+                    renderQuestion();
+                };
+
+                const letter = document.createElement("span");
+                letter.className = "option-letter w-8 h-8 rounded-lg border border-stone-300 flex items-center justify-center text-xs font-extrabold text-stone-600 shrink-0";
+                letter.textContent = letters[idx];
+
+                const text = document.createElement("span");
+                text.className = "text-sm sm:text-base font-medium text-stone-800";
+                text.textContent = opt;
+
+                btn.appendChild(letter);
+                btn.appendChild(text);
+                container.appendChild(btn);
+            });
+
+            document.getElementById("btn-exam-prev").disabled = currentIndex === 0;
+            const nextBtn = document.getElementById("btn-exam-next");
+            if (currentIndex === total - 1) {
+                nextBtn.textContent = "Kumpulkan Ujian ✓";
+                nextBtn.className = "px-4 py-3.5 rounded-xl brand-btn-submit font-bold text-sm";
+            } else {
+                nextBtn.textContent = "Berikutnya →";
+                nextBtn.className = "px-4 py-3.5 rounded-xl brand-btn-primary font-bold text-sm";
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                openConfirmSubmit();
+            }
+        }
+
+        function openConfirmSubmit() {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            const msg = unanswered > 0
+                ? `Masih ada ${unanswered} soal belum terjawab. Yakin ingin mengumpulkan sekarang?`
+                : "Semua soal sudah terjawab. Yakin ingin mengumpulkan ujian sekarang?";
+            document.getElementById("confirm-submit-text").textContent = msg;
+            const modal = document.getElementById("modal-confirm-submit");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeConfirmSubmit() {
+            const modal = document.getElementById("modal-confirm-submit");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function finishExam(isCheat, statusText) {
+            if (!examRunning) return;
+            examRunning = false;
+            clearInterval(timerId);
+            closeConfirmSubmit();
+
+            const total = activeQuestions.length;
+            let correct = 0;
+            activeQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.answer) correct++;
+            });
+            const score = Math.round((correct / total) * 100);
+
+            document.getElementById("res-score").textContent = score;
+            document.getElementById("res-name").textContent = studentName;
+            document.getElementById("res-correct").textContent = `${correct} / ${total}`;
+
+            const pill = document.getElementById("res-status-pill");
+            if (isCheat) {
+                document.getElementById("res-heading").textContent = "Ujian Dihentikan!";
+                document.getElementById("res-subheading").textContent = "Sistem mendeteksi Anda meninggalkan halaman ujian.";
+                pill.className = "mb-5 px-4 py-2.5 rounded-xl text-xs font-bold bg-red-50 text-red-700 border border-red-200";
+                pill.textContent = "Status: " + statusText;
+            } else {
+                document.getElementById("res-heading").textContent = "Terima Kasih!";
+                document.getElementById("res-subheading").textContent = "Jawaban Anda telah tersimpan dan dikunci oleh sistem.";
+                pill.className = "mb-5 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
+                pill.textContent = "Status: " + statusText;
+            }
+
+            showView("view-result");
+        }
+
+        function backToLobby() {
+            document.getElementById("student-login-form").reset();
+            showView("view-lobby");
+        }
+
+        // Anti-curang: deteksi pindah tab / minimize
+        document.addEventListener("visibilitychange", () => {
+            if (examRunning && document.hidden) {
+                finishExam(true, "Terdeteksi Pindah Tab / Minimize");
+            }
+        });
+    </script>
+</body>
+</html>
