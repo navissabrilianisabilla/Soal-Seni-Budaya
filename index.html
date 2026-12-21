@@ -332,6 +332,7 @@
             <div id="res-status-pill" class="mb-5 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                 Status: Selesai Normal
             </div>
+            <p id="res-sync-status" class="text-[11px] font-semibold text-stone-500 -mt-3 mb-5"></p>
 
             <div class="grid grid-cols-2 gap-3 text-left mb-6">
                 <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
@@ -348,6 +349,70 @@
                 Kembali ke Lobby
             </button>
         </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: PANEL RUANG GURU                                              -->
+    <!-- ===================================================================== -->
+    <div id="view-teacher" class="hidden min-h-screen flex-col">
+        <header class="w-full border-b border-stone-200/80 bg-white/90 backdrop-blur-xl sticky top-0 z-30">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h2 class="text-base sm:text-lg font-extrabold text-stone-900 truncate">Panel Ruang Guru</h2>
+                    <p class="text-xs text-stone-500 font-medium truncate">Pengaturan Ujian &amp; Integrasi Google Sheet</p>
+                </div>
+                <button type="button" onclick="backToLobby()" class="px-4 py-2 rounded-xl border border-stone-300 bg-white text-stone-700 font-bold text-xs sm:text-sm hover:bg-stone-50 transition-all shrink-0">
+                    ← Keluar ke Lobby
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+            <div id="teacher-save-toast" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+                Pengaturan ujian berhasil disimpan!
+            </div>
+
+            <!-- Pengaturan Ujian -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-stone-200/80">
+                <h3 class="text-lg font-extrabold text-stone-900 mb-4">Pengaturan Ujian</h3>
+                <form onsubmit="saveTeacherSettings(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="cfg-title" class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-1.5">Judul Ujian</label>
+                        <input id="cfg-title" type="text" required class="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium outline-none input-elevated">
+                    </div>
+                    <div>
+                        <label for="cfg-token" class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-1.5">Token Ujian</label>
+                        <input id="cfg-token" type="text" required class="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-mono-code font-bold uppercase outline-none input-elevated">
+                    </div>
+                    <div>
+                        <label for="cfg-duration" class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-1.5">Durasi (Menit)</label>
+                        <input id="cfg-duration" type="number" min="1" max="240" required class="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium outline-none input-elevated">
+                    </div>
+                    <div>
+                        <label for="cfg-pin" class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-1.5">PIN Ruang Guru</label>
+                        <input id="cfg-pin" type="text" required class="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-mono-code font-bold outline-none input-elevated">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="cfg-sheet-url" class="block text-xs font-bold text-stone-700 uppercase tracking-wide mb-1.5">URL Google Apps Script (Google Sheet)</label>
+                        <input id="cfg-sheet-url" type="url" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-mono-code outline-none input-elevated" placeholder="https://script.google.com/macros/s/.../exec">
+                    </div>
+                    <div class="sm:col-span-2 flex justify-end pt-1">
+                        <button type="submit" class="brand-btn-primary px-6 py-2.5 rounded-xl font-bold text-sm">
+                            Simpan Pengaturan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Daftar Bank Soal -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-stone-200/80">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <h3 class="text-lg font-extrabold text-stone-900">Daftar Bank Soal</h3>
+                    <span id="teacher-q-count" class="brand-badge text-xs font-bold px-3 py-1 rounded-full">0 Soal</span>
+                </div>
+                <div id="teacher-q-list" class="space-y-3"></div>
+            </div>
+        </main>
     </div>
 
     <!-- ===================================================================== -->
@@ -399,7 +464,8 @@
             token: "UJIAN2026",
             teacherPin: "1234",
             durationMinutes: 45,
-            title: "Ujian Akhir Semester"
+            title: "Ujian Akhir Semester",
+            sheetUrl: "https://script.google.com/macros/s/AKfycbxCs4beVRS0dHMy1JvDBGlEmvf35mA-kfYGjvZMKKWfmrYFjjXQHQrSKGlaLm0grSk/exec"
         };
 
         const QUESTIONS = [
@@ -470,7 +536,7 @@
         // HELPERS
         // =========================================================================
         function showView(id) {
-            ["view-lobby", "view-exam", "view-result"].forEach(v => {
+            ["view-lobby", "view-exam", "view-result", "view-teacher"].forEach(v => {
                 const el = document.getElementById(v);
                 if (!el) return;
                 if (v === id) {
@@ -552,11 +618,49 @@
             }
             err.classList.add("hidden");
             closeTeacherPinModal();
-            // Tempat untuk menampilkan panel guru penuh jika diperlukan
-            const badge = document.getElementById("student-portal-badge");
-            if (badge) {
-                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Guru Aktif (Token: ' + CONFIG.token + ')';
-            }
+            openTeacherPanel();
+        }
+
+        function openTeacherPanel() {
+            document.getElementById("cfg-title").value = CONFIG.title;
+            document.getElementById("cfg-token").value = CONFIG.token;
+            document.getElementById("cfg-duration").value = CONFIG.durationMinutes;
+            document.getElementById("cfg-pin").value = CONFIG.teacherPin;
+            document.getElementById("cfg-sheet-url").value = CONFIG.sheetUrl;
+            renderTeacherQuestions();
+            showView("view-teacher");
+        }
+
+        function saveTeacherSettings(e) {
+            e.preventDefault();
+            CONFIG.title = document.getElementById("cfg-title").value.trim() || CONFIG.title;
+            CONFIG.token = document.getElementById("cfg-token").value.trim().toUpperCase() || CONFIG.token;
+            CONFIG.durationMinutes = parseInt(document.getElementById("cfg-duration").value, 10) || 45;
+            CONFIG.teacherPin = document.getElementById("cfg-pin").value.trim() || CONFIG.teacherPin;
+            CONFIG.sheetUrl = document.getElementById("cfg-sheet-url").value.trim();
+
+            const toast = document.getElementById("teacher-save-toast");
+            toast.classList.remove("hidden");
+            setTimeout(() => toast.classList.add("hidden"), 3000);
+        }
+
+        function renderTeacherQuestions() {
+            const list = document.getElementById("teacher-q-list");
+            const count = document.getElementById("teacher-q-count");
+            const letters = ["A", "B", "C", "D"];
+            count.textContent = QUESTIONS.length + " Soal";
+            list.innerHTML = "";
+
+            QUESTIONS.forEach((item, idx) => {
+                const div = document.createElement("div");
+                div.className = "p-4 rounded-2xl bg-stone-50 border border-stone-200";
+                div.innerHTML = `
+                    <p class="text-xs font-extrabold text-stone-500 mb-1">SOAL ${idx + 1}</p>
+                    <p class="text-sm font-semibold text-stone-900 mb-2">${item.q}</p>
+                    <p class="text-xs font-bold text-emerald-700">Kunci Jawaban: ${letters[item.answer]} — ${item.options[item.answer]}</p>
+                `;
+                list.appendChild(div);
+            });
         }
 
         // =========================================================================
@@ -699,12 +803,50 @@
                 pill.textContent = "Status: " + statusText;
             } else {
                 document.getElementById("res-heading").textContent = "Terima Kasih!";
-                document.getElementById("res-subheading").textContent = "Jawaban Anda telah tersimpan dan dikunci oleh sistem.";
+                document.getElementById("res-subheading").textContent = "Jawaban Anda telah direkam dan dikunci oleh sistem.";
                 pill.className = "mb-5 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
                 pill.textContent = "Status: " + statusText;
             }
 
+            // Kirim hasil ujian otomatis ke Google Sheet
+            if (CONFIG.sheetUrl) {
+                fetch(CONFIG.sheetUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        name: studentName,
+                        title: CONFIG.title,
+                        score: score,
+                        correct: correct,
+                        total: total,
+                        status: statusText
+                    })
+                }).catch(err => console.error("Gagal mengirim ke Google Sheet:", err));
+            }
+
             showView("view-result");
+        }
+
+        function sendResultToSheet(payload) {
+            const syncEl = document.getElementById("res-sync-status");
+            if (!CONFIG.sheetUrl) {
+                if (syncEl) syncEl.textContent = "Catatan: URL Google Sheet belum diisi pada CONFIG.sheetUrl.";
+                return;
+            }
+            if (syncEl) syncEl.textContent = "Menyimpan hasil ke Google Sheet...";
+            fetch(CONFIG.sheetUrl, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                if (syncEl) syncEl.textContent = "✓ Hasil berhasil dikirim ke Google Sheet.";
+            })
+            .catch(() => {
+                if (syncEl) syncEl.textContent = "Gagal mengirim hasil ke Google Sheet.";
+            });
         }
 
         function backToLobby() {
